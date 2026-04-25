@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Atelier — Learn. Level Up. Dominate.</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --bg-void: #030508;
+  --bg-deep: #070c12;
+  --bg-card: rgba(10, 18, 30, 0.85);
+  --bg-glass: rgba(15, 25, 45, 0.6);
+  --neon-blue: #00d4ff;
+  --neon-purple: #bf00ff;
+  --neon-cyan: #00fff5;
+  --neon-pink: #ff006e;
+  --neon-green: #00ff88;
+  --neon-orange: #ff6b00;
+  --gold: #ffd700;
+  --text-primary: #e8f4ff;
+  --text-secondary: #7aa0c4;
+  --text-dim: #3d5a7a;
+  --border-glow: rgba(0, 212, 255, 0.25);
+  --border-subtle: rgba(0, 212, 255, 0.08);
+  --shadow-neon: 0 0 30px rgba(0, 212, 255, 0.15);
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-code: 'Fira Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   BACKGROUND PARTICLES
+   ============================================================ */
+#bg-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-void); }
+::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 3px; }
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loading-screen {
+  position: fixed; inset: 0;
+  background: var(--bg-void);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.8s ease;
+}
+
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 2rem;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+.loader-bar-wrap {
+  width: 280px; height: 4px;
+  background: rgba(0,212,255,0.1);
+  border-radius: 2px; overflow: hidden;
+}
+
+.loader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+  border-radius: 2px;
+  animation: load-fill 2s ease forwards;
+}
+
+.loader-text {
+  margin-top: 1.2rem;
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+}
+
+@keyframes load-fill {
+  0% { width: 0%; }
+  30% { width: 45%; }
+  70% { width: 75%; }
+  100% { width: 100%; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(0,212,255,0.5)); }
+  50% { filter: drop-shadow(0 0 25px rgba(191,0,255,0.8)); }
+}
+
+/* ============================================================
+   PAGE SYSTEM (SPA)
+   ============================================================ */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Inner app sections (inside main-content) */
+.app-section {
+  display: none;
+  animation: page-in 0.35s ease;
+}
+.app-section.active { display: block; }
+
+/* ============================================================
+   AUTH PAGE
+   ============================================================ */
+#auth-page {
+  display: none;
+  position: relative; z-index: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.auth-container {
+  width: 100%; max-width: 440px;
+  animation: page-in 0.6s ease;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.auth-logo h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-purple) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+}
+
+.auth-logo p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+  letter-spacing: 1px;
+}
+
+.mascot-mini {
+  width: 70px; height: 70px;
+  margin: 0 auto 1rem;
+}
+
+.auth-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: 0 0 60px rgba(0,212,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.auth-tabs {
+  display: flex;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 2rem;
+}
+
+.auth-tab {
+  flex: 1; padding: 0.6rem;
+  background: none; border: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 1px;
+}
+
+.auth-tab.active {
+  background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(191,0,255,0.2));
+  color: var(--neon-cyan);
+  box-shadow: 0 0 15px rgba(0,212,255,0.2);
+}
+
+.auth-form { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.auth-form.hidden { display: none; }
+
+.field-group { position: relative; }
+
+.field-group label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.field-group input {
+  width: 100%;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border-glow);
+  border-radius: 10px;
+  padding: 0.85rem 1rem 0.85rem 3rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-primary);
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.field-group input:focus {
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 20px rgba(0,212,255,0.25), inset 0 0 10px rgba(0,212,255,0.03);
+}
+
+.field-icon {
+  position: absolute;
+  left: 1rem; bottom: 0.85rem;
+  font-size: 1.1rem;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none;
+  border-radius: var(--radius-btn);
+  padding: 1rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,212,255,0.4);
+}
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: translateY(0); }
+
+.auth-error {
+  background: rgba(255,0,110,0.1);
+  border: 1px solid rgba(255,0,110,0.3);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  font-size: 0.85rem;
+  color: var(--neon-pink);
+  display: none;
+}
+
+/* ============================================================
+   APP LAYOUT (NAV + MAIN)
+   ============================================================ */
+#app-layout {
+  display: none;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 230px;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 0;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-logo {
+  padding: 0 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-logo span {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+}
+
+.sidebar-nav {
+  flex: 1; padding: 1.5rem 0;
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 0;
+  transition: all 0.25s ease;
+  border-left: 3px solid transparent;
+  letter-spacing: 0.5px;
+  background: none;
+  border-top: none; border-right: none; border-bottom: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover {
+  color: var(--text-primary);
+  background: rgba(0,212,255,0.05);
+  border-left-color: rgba(0,212,255,0.3);
+}
+
+.nav-item.active {
+  color: var(--neon-cyan);
+  background: linear-gradient(90deg, rgba(0,212,255,0.1), transparent);
+  border-left-color: var(--neon-blue);
+}
+
+.nav-icon { font-size: 1.2rem; }
+
+.sidebar-user {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 0.8rem;
+  cursor: pointer;
+}
+
+.user-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-info-mini { overflow: hidden; }
+.user-info-mini .uname {
+  font-weight: 700; font-size: 0.9rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-info-mini .ulevel {
+  font-size: 0.75rem; color: var(--neon-blue);
+  font-family: var(--font-code);
+}
+
+/* Main content */
+.main-content {
+  margin-left: 230px;
+  flex: 1;
+  padding: 2rem;
+  min-height: 100vh;
+}
+
+/* Mobile nav */
+.mobile-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-subtle);
+  padding: 0.5rem 0 0.75rem;
+  z-index: 100;
+}
+
+.mobile-nav-items {
+  display: flex; justify-content: space-around; align-items: center;
+}
+
+.mob-nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+  background: none; border: none;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.4rem;
+  transition: color 0.2s;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.mob-nav-btn .mob-icon { font-size: 1.3rem; }
+.mob-nav-btn.active { color: var(--neon-cyan); }
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--text-primary), var(--neon-blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 0.3rem;
+  letter-spacing: 1px;
+}
+
+.section-sub {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1.8rem;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.glass-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-neon);
+  transform: translateY(-3px);
+}
+
+/* ============================================================
+   DASHBOARD PAGE
+   ============================================================ */
+.dash-hero {
+  background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(191,0,255,0.06));
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-hero::before {
+  content: '';
+  position: absolute; top: -50%; right: -10%;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(0,212,255,0.06), transparent 70%);
+  pointer-events: none;
+}
+
+.dash-hero-text h2 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.dash-hero-text h2 span {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.motivational-msg {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-top: 0.3rem;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 1.3rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-neon);
+}
+
+.stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Progress bar */
+.progress-section {
+  margin-bottom: 1.5rem;
+}
+
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.progress-bar-wrap {
+  height: 10px;
+  background: rgba(0,212,255,0.08);
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+  border-radius: 5px;
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.progress-bar::after {
+  content: '';
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 20px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; }
+}
+
+.continue-btn {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none; border-radius: var(--radius-btn);
+  padding: 0.9rem 2rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  letter-spacing: 1.5px;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.continue-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,212,255,0.5);
+}
+
+/* Activity feed cards */
+.feed-item {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  margin-bottom: 0.8rem;
+  transition: all 0.25s;
+}
+.feed-item:hover { border-color: var(--border-glow); }
+.feed-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; font-weight: 700; flex-shrink: 0;
+}
+.feed-text { font-size: 0.9rem; }
+.feed-text strong { color: var(--neon-cyan); }
+.feed-time { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.1rem; font-family: var(--font-code); }
+
+/* ============================================================
+   COURSES PAGE
+   ============================================================ */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.2rem;
+}
+
+.course-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.course-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.course-card:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+
+.course-card:hover::before { transform: scaleX(1); }
+
+.course-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.course-name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  letter-spacing: 1px;
+}
+
+.course-diff {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.diff-beginner { background: rgba(0,255,136,0.15); color: var(--neon-green); border: 1px solid rgba(0,255,136,0.3); }
+.diff-intermediate { background: rgba(255,107,0,0.15); color: var(--neon-orange); border: 1px solid rgba(255,107,0,0.3); }
+.diff-advanced { background: rgba(255,0,110,0.15); color: var(--neon-pink); border: 1px solid rgba(255,0,110,0.3); }
+
+.course-progress-wrap {
+  margin-top: 0.8rem;
+}
+
+.course-progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.8rem; color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.course-progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 3px; overflow: hidden;
+}
+
+.course-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* ============================================================
+   LESSON PAGE
+   ============================================================ */
+.lesson-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lesson-back {
+  background: rgba(0,212,255,0.1);
+  border: 1px solid var(--border-glow);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  color: var(--neon-cyan);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.lesson-back:hover { background: rgba(0,212,255,0.2); }
+
+.lesson-prog-wrap {
+  flex: 1; display: flex; align-items: center; gap: 0.8rem;
+}
+
+.lesson-prog-dots {
+  display: flex; gap: 0.4rem;
+}
+
+.prog-dot {
+  width: 28px; height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.1);
+  transition: background 0.3s;
+}
+.prog-dot.done { background: var(--neon-green); }
+.prog-dot.active { background: var(--neon-blue); animation: dot-pulse 1s ease infinite; }
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.5; }
+}
+
+.lesson-hearts { display: flex; gap: 0.3rem; font-size: 1.2rem; }
+
+.question-card {
+  max-width: 700px; margin: 0 auto;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 2.5rem;
+  transition: all 0.3s ease;
+}
+
+.question-card.correct {
+  border-color: var(--neon-green);
+  box-shadow: 0 0 30px rgba(0,255,136,0.2);
+}
+
+.question-card.wrong {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 30px rgba(255,0,110,0.2);
+  animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(7px); }
+}
+
+.q-type-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.7rem;
+  border-radius: 20px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.3);
+  color: var(--neon-blue);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+}
+
+.question-text {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1.8rem;
+  line-height: 1.6;
+}
+
+.code-snippet {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  font-family: var(--font-code);
+  font-size: 0.88rem;
+  color: var(--neon-cyan);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.mcq-options { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.mcq-opt {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-align: left;
+  width: 100%;
+  display: flex; align-items: center; gap: 0.8rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.mcq-opt::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,212,255,0.1), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+
+.mcq-opt:hover {
+  border-color: var(--neon-blue);
+  transform: translateX(4px);
+}
+.mcq-opt:hover::before { opacity: 1; }
+
+.mcq-opt.selected { border-color: var(--neon-blue); background: rgba(0,212,255,0.1); }
+.mcq-opt.correct-opt { border-color: var(--neon-green); background: rgba(0,255,136,0.1); color: var(--neon-green); }
+.mcq-opt.wrong-opt { border-color: var(--neon-pink); background: rgba(255,0,110,0.1); color: var(--neon-pink); }
+
+.opt-key {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: var(--font-code);
+  flex-shrink: 0;
+}
+
+.fill-blank-input {
+  width: 100%;
+  background: rgba(0,0,0,0.5);
+  border: 2px solid var(--border-glow);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  font-family: var(--font-code);
+  font-size: 1rem;
+  color: var(--neon-cyan);
+  outline: none;
+  transition: all 0.3s;
+  margin-bottom: 1.5rem;
+}
+
+.fill-blank-input:focus {
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 20px rgba(0,212,255,0.2);
+}
+
+.lesson-check-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none; border-radius: 12px;
+  padding: 1rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: all 0.3s;
+  margin-top: 1rem;
+}
+.lesson-check-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,212,255,0.4);
+}
+.lesson-check-btn:disabled {
+  opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none;
+}
+
+.feedback-box {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  margin-top: 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: none;
+}
+.feedback-box.show { display: flex; animation: page-in 0.3s ease; }
+.feedback-box.correct-fb { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: var(--neon-green); }
+.feedback-box.wrong-fb { background: rgba(255,0,110,0.1); border: 1px solid rgba(255,0,110,0.3); color: var(--neon-pink); }
+
+/* XP Reward popup */
+.xp-popup {
+  position: fixed; top: 80px; right: 2rem;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border-radius: 12px; padding: 0.8rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem; font-weight: 700; color: #fff;
+  z-index: 500;
+  animation: xp-pop 2.5s ease forwards;
+  pointer-events: none;
+  box-shadow: 0 10px 30px rgba(0,212,255,0.4);
+}
+
+@keyframes xp-pop {
+  0% { opacity: 0; transform: translateY(20px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(0) scale(1.05); }
+  80% { opacity: 1; transform: translateY(-10px); }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+
+/* Achievement popup */
+.achievement-popup {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 2.5rem;
+  text-align: center;
+  z-index: 600;
+  box-shadow: 0 0 60px rgba(255,215,0,0.3);
+  animation: achieve-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 320px; width: 90%;
+  display: none;
+}
+
+.achievement-popup.show { display: block; }
+
+@keyframes achieve-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.achieve-icon { font-size: 4rem; margin-bottom: 1rem; }
+.achieve-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+.achieve-desc { font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem; }
+.achieve-close {
+  margin-top: 1.5rem;
+  background: linear-gradient(135deg, var(--gold), #ff9900);
+  border: none; border-radius: 8px;
+  padding: 0.7rem 2rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem; font-weight: 700; color: #000;
+  cursor: pointer; letter-spacing: 1px;
+}
+
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 590;
+  display: none;
+  backdrop-filter: blur(4px);
+}
+.overlay.show { display: block; }
+
+/* ============================================================
+   LEADERBOARD
+   ============================================================ */
+.leaderboard-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.lb-item {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.lb-item:hover { border-color: var(--border-glow); }
+
+.lb-item.me {
+  border-color: rgba(0,212,255,0.4);
+  background: linear-gradient(90deg, rgba(0,212,255,0.08), var(--bg-glass));
+}
+
+.lb-item.me::before {
+  content: 'YOU';
+  position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;
+  color: var(--neon-blue); font-family: var(--font-code);
+}
+
+.lb-rank {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 700;
+  min-width: 30px; text-align: center;
+}
+
+.lb-rank.gold { color: var(--gold); }
+.lb-rank.silver { color: #c0c0c0; }
+.lb-rank.bronze { color: #cd7f32; }
+
+.lb-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1rem; color: #fff; flex-shrink: 0;
+}
+
+.lb-info { flex: 1; }
+.lb-name { font-weight: 700; font-size: 0.95rem; }
+.lb-streak { font-size: 0.75rem; color: var(--text-secondary); font-family: var(--font-code); }
+.lb-xp {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 700; color: var(--neon-cyan);
+}
+
+/* ============================================================
+   SOCIAL / FRIENDS
+   ============================================================ */
+.search-bar {
+  display: flex; gap: 0.8rem; margin-bottom: 1.5rem;
+}
+
+.search-input {
+  flex: 1;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border-glow);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.3s;
+}
+.search-input:focus { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0,212,255,0.2); }
+
+.search-btn {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none; border-radius: 10px;
+  padding: 0.75rem 1.2rem;
+  font-size: 0.9rem;
+  color: #fff; cursor: pointer; font-weight: 600;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+}
+.search-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(0,212,255,0.3); }
+
+.user-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.user-list-item {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: all 0.25s;
+}
+.user-list-item:hover { border-color: var(--border-glow); }
+
+.ul-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1rem; color: #fff; flex-shrink: 0;
+}
+
+.ul-info { flex: 1; }
+.ul-name { font-weight: 700; font-size: 0.95rem; }
+.ul-stats { font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-code); }
+
+.btn-follow {
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem; font-weight: 700;
+  border-radius: 8px; cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-body); letter-spacing: 0.5px;
+}
+
+.btn-follow.follow {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none; color: #fff;
+}
+.btn-follow.follow:hover { box-shadow: 0 4px 15px rgba(0,212,255,0.4); }
+
+.btn-follow.unfollow {
+  background: transparent;
+  border: 1px solid var(--border-glow);
+  color: var(--text-secondary);
+}
+.btn-follow.unfollow:hover { border-color: var(--neon-pink); color: var(--neon-pink); }
+
+.btn-add-friend {
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem; font-weight: 700;
+  border-radius: 8px; cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-body); letter-spacing: 0.5px;
+  background: transparent;
+  border: 1px solid var(--border-glow);
+  color: var(--neon-green);
+  margin-left: 0.4rem;
+}
+.btn-add-friend:hover { border-color: var(--neon-green); background: rgba(0,255,136,0.1); }
+.btn-add-friend.added { opacity: 0.5; cursor: default; }
+
+/* ============================================================
+   PROFILE PAGE
+   ============================================================ */
+.profile-hero {
+  background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(191,0,255,0.06));
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.profile-avatar-big {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 900; color: #fff;
+  margin: 0 auto 1rem;
+  box-shadow: 0 0 30px rgba(0,212,255,0.4);
+}
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--text-primary), var(--neon-blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 0.3rem;
+}
+
+.profile-level {
+  font-size: 0.85rem; color: var(--neon-blue);
+  font-family: var(--font-code);
+  margin-bottom: 1.2rem;
+}
+
+.profile-stats {
+  display: flex; justify-content: center; gap: 2.5rem;
+  margin-top: 1rem;
+}
+
+.profile-stat { text-align: center; }
+.profile-stat .val {
+  font-family: var(--font-display);
+  font-size: 1.4rem; font-weight: 700; color: var(--neon-cyan);
+  display: block;
+}
+.profile-stat .lbl { font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; }
+
+.badges-row {
+  display: flex; flex-wrap: wrap; gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.badge-item {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition: all 0.25s;
+  min-width: 80px;
+}
+.badge-item:hover { border-color: var(--gold); box-shadow: 0 0 15px rgba(255,215,0,0.15); }
+.badge-icon { font-size: 1.8rem; margin-bottom: 0.3rem; display: block; }
+.badge-name { font-weight: 600; font-size: 0.72rem; }
+
+/* ============================================================
+   STREAK PAGE
+   ============================================================ */
+.streak-hero {
+  text-align: center;
+  padding: 2rem;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+}
+
+.flame-icon {
+  font-size: 5rem;
+  display: block;
+  animation: flame-anim 1.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(255,107,0,0.8));
+}
+
+@keyframes flame-anim {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  33% { transform: scale(1.1) rotate(3deg); }
+  66% { transform: scale(0.95) rotate(-1deg); }
+}
+
+.streak-number {
+  font-family: var(--font-display);
+  font-size: 4rem; font-weight: 900;
+  color: var(--neon-orange);
+  text-shadow: 0 0 30px rgba(255,107,0,0.5);
+  line-height: 1;
+}
+
+.streak-msg {
+  font-size: 1.1rem; font-weight: 600;
+  color: var(--text-primary);
+  margin: 0.5rem 0;
+}
+
+.streak-encourage { color: var(--text-secondary); font-size: 0.9rem; }
+
+.week-dots {
+  display: flex; justify-content: center; gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.week-dot {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+  font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.wday-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+
+.wday-circle.done { background: rgba(255,107,0,0.2); border: 2px solid var(--neon-orange); }
+.wday-circle.today { background: rgba(255,107,0,0.3); border: 2px solid var(--neon-orange); box-shadow: 0 0 15px rgba(255,107,0,0.4); }
+.wday-circle.pending { background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); }
+
+/* ============================================================
+   FOX MASCOT
+   ============================================================ */
+.mascot-wrap {
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main-content { margin-left: 0; padding: 1rem 1rem 5rem; }
+  .mobile-nav { display: block; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .courses-grid { grid-template-columns: 1fr; }
+  .dash-hero { flex-direction: column; text-align: center; }
+  .profile-stats { gap: 1.2rem; }
+  .auth-card { padding: 1.5rem; }
+}
+
+@media (max-width: 400px) {
+  .stats-row { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   MISC UTILITIES
+   ============================================================ */
+.row { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.col { flex: 1; min-width: 250px; }
+.mt-1 { margin-top: 0.8rem; }
+.mt-2 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.8rem; }
+.mb-2 { margin-bottom: 1.5rem; }
+.text-center { text-align: center; }
+.hidden { display: none !important; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 20px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.78rem;
+  color: var(--neon-blue);
+  font-weight: 600;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 1.2rem 0;
+}
+
+/* Ripple effect */
+.ripple-btn {
+  position: relative; overflow: hidden;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  transform: scale(0);
+  animation: ripple-anim 0.6s linear;
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Tabs within pages */
+.tab-row {
+  display: flex; gap: 0.5rem;
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 1.5rem;
+  width: fit-content;
+}
+
+.tab-btn {
+  padding: 0.5rem 1.2rem;
+  background: none; border: none;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.5px;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(191,0,255,0.2));
+  color: var(--neon-cyan);
+}
+
+.neon-text-blue { color: var(--neon-blue); }
+.neon-text-cyan { color: var(--neon-cyan); }
+.neon-text-green { color: var(--neon-green); }
+.neon-text-pink { color: var(--neon-pink); }
+.neon-text-orange { color: var(--neon-orange); }
+.neon-text-gold { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ============================================================
+     LOADING SCREEN
+     ============================================================ -->
+<div id="loading-screen">
+  <div class="mascot-mini">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="45" fill="#0d1a2e" stroke="rgba(0,212,255,0.4)" stroke-width="1.5"/>
+      <!-- Body -->
+      <ellipse cx="50" cy="65" rx="22" ry="18" fill="#ff8c42"/>
+      <!-- Head -->
+      <ellipse cx="50" cy="42" rx="22" ry="20" fill="#ff8c42"/>
+      <!-- Ears -->
+      <polygon points="28,28 22,12 38,24" fill="#ff8c42"/>
+      <polygon points="72,28 78,12 62,24" fill="#ff8c42"/>
+      <polygon points="30,27 25,15 38,24" fill="#ff5722"/>
+      <polygon points="70,27 75,15 62,24" fill="#ff5722"/>
+      <!-- Face white -->
+      <ellipse cx="50" cy="47" rx="14" ry="12" fill="#fff3e0"/>
+      <!-- Eyes -->
+      <circle cx="43" cy="40" r="4" fill="#00d4ff"/>
+      <circle cx="57" cy="40" r="4" fill="#00d4ff"/>
+      <circle cx="44" cy="40" r="2" fill="#001a2e"/>
+      <circle cx="58" cy="40" r="2" fill="#001a2e"/>
+      <circle cx="44.5" cy="39.5" r="0.8" fill="white"/>
+      <circle cx="58.5" cy="39.5" r="0.8" fill="white"/>
+      <!-- Nose -->
+      <ellipse cx="50" cy="47" rx="3" ry="2" fill="#e64a19"/>
+      <!-- Mouth -->
+      <path d="M46,50 Q50,54 54,50" stroke="#c62828" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- Tail hint -->
+      <path d="M72,68 Q85,60 80,50 Q75,42 82,38" stroke="#ff8c42" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M72,68 Q85,60 80,50 Q75,42 82,38" stroke="#ff5722" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="loader-logo">CODE ATELIER</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar"></div>
+  </div>
+  <div class="loader-text" id="loader-text">INITIALIZING...</div>
+</div>
+
+<!-- ============================================================
+     AUTH PAGE
+     ============================================================ -->
+<div id="auth-page">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="mascot-mini">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" id="mascot-auth">
+          <ellipse cx="50" cy="65" rx="22" ry="18" fill="#ff8c42"/>
+          <ellipse cx="50" cy="42" rx="22" ry="20" fill="#ff8c42"/>
+          <polygon points="28,28 22,12 38,24" fill="#ff8c42"/>
+          <polygon points="72,28 78,12 62,24" fill="#ff8c42"/>
+          <polygon points="30,27 25,15 38,24" fill="#ff5722"/>
+          <polygon points="70,27 75,15 62,24" fill="#ff5722"/>
+          <ellipse cx="50" cy="47" rx="14" ry="12" fill="#fff3e0"/>
+          <circle cx="43" cy="40" r="4" fill="#00d4ff"/>
+          <circle cx="57" cy="40" r="4" fill="#00d4ff"/>
+          <circle cx="44" cy="40" r="2" fill="#001a2e"/>
+          <circle cx="58" cy="40" r="2" fill="#001a2e"/>
+          <circle cx="44.5" cy="39.5" r="0.8" fill="white"/>
+          <circle cx="58.5" cy="39.5" r="0.8" fill="white"/>
+          <ellipse cx="50" cy="47" rx="3" ry="2" fill="#e64a19"/>
+          <path d="M46,50 Q50,54 54,50" stroke="#c62828" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>CODE ATELIER</h1>
+      <p>LEARN · LEVEL UP · DOMINATE</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">LOGIN</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">SIGN UP</button>
+      </div>
+
+      <div id="error-box" class="auth-error">Incorrect credentials. Try again.</div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
+        <div class="field-group">
+          <label>Username or Email</label>
+          <span class="field-icon">⚡</span>
+          <input type="text" id="login-email" placeholder="Enter username or email" autocomplete="username" required>
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <span class="field-icon">🔐</span>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-primary ripple-btn">ENTER THE ATELIER →</button>
+      </form>
+
+      <!-- Signup Form -->
+      <form class="auth-form hidden" id="signup-form" onsubmit="handleSignup(event)">
+        <div class="field-group">
+          <label>Username</label>
+          <span class="field-icon">🧑‍💻</span>
+          <input type="text" id="signup-user" placeholder="Choose a cool username" required>
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <span class="field-icon">📡</span>
+          <input type="email" id="signup-email" placeholder="your@email.com" required>
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <span class="field-icon">🔐</span>
+          <input type="password" id="signup-pass" placeholder="Create a strong password" required>
+        </div>
+        <button type="submit" class="btn-primary ripple-btn">CREATE ACCOUNT →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP LAYOUT
+     ============================================================ -->
+<div id="app-layout" style="display:none;flex-direction:row;min-height:100vh;width:100%">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>CODE ATELIER</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="home" onclick="navigate('home', this)">
+        <span class="nav-icon">🏠</span> Dashboard
+      </button>
+      <button class="nav-item" data-page="courses" onclick="navigate('courses', this)">
+        <span class="nav-icon">📚</span> Courses
+      </button>
+      <button class="nav-item" data-page="leaderboard" onclick="navigate('leaderboard', this)">
+        <span class="nav-icon">🏆</span> Leaderboard
+      </button>
+      <button class="nav-item" data-page="streak" onclick="navigate('streak', this)">
+        <span class="nav-icon">🔥</span> Streak
+      </button>
+      <button class="nav-item" data-page="social" onclick="navigate('social', this)">
+        <span class="nav-icon">👥</span> Social
+      </button>
+      <button class="nav-item" data-page="profile" onclick="navigate('profile', this)">
+        <span class="nav-icon">👤</span> Profile
+      </button>
+    </nav>
+    <div class="sidebar-user" onclick="navigate('profile', null)">
+      <div class="user-avatar" id="sidebar-avatar">A</div>
+      <div class="user-info-mini">
+        <div class="uname" id="sidebar-uname">User</div>
+        <div class="ulevel" id="sidebar-level">Level 1</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+
+    <!-- ======== HOME / DASHBOARD ======== -->
+    <section id="page-home" class="app-section active">
+      <div class="dash-hero">
+        <div class="mascot-wrap">
+          <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" id="mascot-dash" style="animation: mascot-bounce 2s ease-in-out infinite">
+            <ellipse cx="50" cy="65" rx="22" ry="18" fill="#ff8c42"/>
+            <ellipse cx="50" cy="42" rx="22" ry="20" fill="#ff8c42"/>
+            <polygon points="28,28 22,12 38,24" fill="#ff8c42"/>
+            <polygon points="72,28 78,12 62,24" fill="#ff8c42"/>
+            <polygon points="30,27 25,15 38,24" fill="#ff5722"/>
+            <polygon points="70,27 75,15 62,24" fill="#ff5722"/>
+            <ellipse cx="50" cy="47" rx="14" ry="12" fill="#fff3e0"/>
+            <circle cx="43" cy="40" r="4" fill="#00d4ff"/>
+            <circle cx="57" cy="40" r="4" fill="#00d4ff"/>
+            <circle cx="44" cy="40" r="2" fill="#001a2e"/>
+            <circle cx="58" cy="40" r="2" fill="#001a2e"/>
+            <circle cx="44.5" cy="39.5" r="0.8" fill="white"/>
+            <circle cx="58.5" cy="39.5" r="0.8" fill="white"/>
+            <ellipse cx="50" cy="47" rx="3" ry="2" fill="#e64a19"/>
+            <path d="M46,50 Q50,54 54,50" stroke="#c62828" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M72,68 Q85,60 80,50 Q75,42 82,38" stroke="#ff8c42" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </svg>
+          <style>
+            @keyframes mascot-bounce {
+              0%, 100% { transform: translateY(0); }
+              50% { transform: translateY(-8px); }
+            }
+          </style>
+        </div>
+        <div class="dash-hero-text">
+          <h2>Welcome back, <span id="hero-username">Coder</span>! 👋</h2>
+          <div class="motivational-msg" id="motivational-msg">Keep up the momentum. Greatness is just one lesson away.</div>
+          <div style="margin-top:1.2rem;">
+            <button class="continue-btn ripple-btn" onclick="navigate('courses', null)">
+              ▶ CONTINUE LEARNING
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value" id="stat-xp">0</div>
+          <div class="stat-label">Total XP</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value" id="stat-level">1</div>
+          <div class="stat-label">Level</div>
+        </div>
+      </div>
+
+      <div class="glass-card mb-2">
+        <div class="progress-label">
+          <span>Level Progress</span>
+          <span id="xp-progress-label">0 / 500 XP</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="level-progress-bar" style="width:0%"></div>
+        </div>
+        <div style="margin-top:0.7rem;font-size:0.8rem;color:var(--text-secondary);font-family:var(--font-code)" id="next-level-msg">
+          500 XP to reach Level 2
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <div class="section-title" style="font-size:1.1rem;margin-bottom:1rem;">📡 Activity Feed</div>
+          <div id="activity-feed"></div>
+        </div>
+        <div class="col">
+          <div class="section-title" style="font-size:1.1rem;margin-bottom:1rem;">🏅 Your Badges</div>
+          <div class="badges-row" id="home-badges"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== COURSES ======== -->
+    <section id="page-courses" class="app-section">
+      <div class="section-title">📚 Course Library</div>
+      <div class="section-sub">Pick a language and start your journey.</div>
+      <div class="courses-grid" id="courses-grid"></div>
+    </section>
+
+    <!-- ======== LESSON ======== -->
+    <section id="page-lesson" class="app-section">
+      <div class="lesson-header">
+        <button class="lesson-back" onclick="navigate('courses', null)">← Back</button>
+        <div class="lesson-prog-wrap">
+          <div class="lesson-prog-dots" id="lesson-prog-dots"></div>
+        </div>
+        <div class="lesson-hearts" id="lesson-hearts"></div>
+      </div>
+      <div id="lesson-title-row" style="margin-bottom:1.5rem">
+        <div class="section-title" id="lesson-course-title" style="font-size:1.2rem">Python — Beginner</div>
+      </div>
+      <div class="question-card" id="question-card">
+        <div class="q-type-badge" id="q-type-badge">MCQ</div>
+        <div class="question-text" id="question-text"></div>
+        <div id="code-block" class="code-snippet hidden"></div>
+        <div id="mcq-options" class="mcq-options"></div>
+        <input type="text" id="fill-input" class="fill-blank-input hidden" placeholder="Type your answer...">
+        <div class="feedback-box" id="feedback-box"></div>
+        <button class="lesson-check-btn" id="check-btn" onclick="checkAnswer()" disabled>CHECK ANSWER</button>
+      </div>
+    </section>
+
+    <!-- ======== LEADERBOARD ======== -->
+    <section id="page-leaderboard" class="app-section">
+      <div class="section-title">🏆 Leaderboard</div>
+      <div class="section-sub">Weekly ranking — compete for the top!</div>
+      <div class="leaderboard-list" id="leaderboard-list"></div>
+    </section>
+
+    <!-- ======== STREAK ======== -->
+    <section id="page-streak" class="app-section">
+      <div class="section-title">🔥 Daily Streak</div>
+      <div class="section-sub">Don't break the chain!</div>
+      <div class="streak-hero">
+        <span class="flame-icon">🔥</span>
+        <div class="streak-number" id="streak-big">0</div>
+        <div class="streak-msg" id="streak-msg">Day Streak</div>
+        <div class="streak-encourage" id="streak-encourage">Complete a lesson today to keep your streak alive!</div>
+        <div class="week-dots" id="week-dots"></div>
+      </div>
+      <div class="glass-card mt-2" style="text-align:center">
+        <div style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:1rem">Keep your streak alive by completing a lesson every day!</div>
+        <button class="continue-btn ripple-btn" onclick="doStreakActivity()">🎯 DO TODAY'S LESSON</button>
+      </div>
+    </section>
+
+    <!-- ======== SOCIAL ======== -->
+    <section id="page-social" class="app-section">
+      <div class="section-title">👥 Social Hub</div>
+      <div class="section-sub">Connect, follow, and compete with coders worldwide.</div>
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchSocialTab('discover', this)">🔍 Discover</button>
+        <button class="tab-btn" onclick="switchSocialTab('friends', this)">👫 Friends</button>
+        <button class="tab-btn" onclick="switchSocialTab('feed', this)">📡 Feed</button>
+      </div>
+
+      <!-- Discover -->
+      <div id="social-discover">
+        <div class="search-bar">
+          <input type="text" class="search-input" id="social-search" placeholder="Search users..." oninput="filterUsers(this.value)">
+          <button class="search-btn" onclick="filterUsers(document.getElementById('social-search').value)">SEARCH</button>
+        </div>
+        <div class="user-list" id="discover-list"></div>
+      </div>
+
+      <!-- Friends -->
+      <div id="social-friends" class="hidden">
+        <div class="section-title" style="font-size:1rem;margin-bottom:1rem">Your Friends</div>
+        <div class="user-list" id="friends-list"></div>
+      </div>
+
+      <!-- Social Feed -->
+      <div id="social-feed-tab" class="hidden">
+        <div id="social-feed-list"></div>
+      </div>
+    </section>
+
+    <!-- ======== PROFILE ======== -->
+    <section id="page-profile" class="app-section">
+      <div class="profile-hero">
+        <div class="profile-avatar-big" id="profile-avatar-big">A</div>
+        <div class="profile-name" id="profile-name">Username</div>
+        <div class="profile-level" id="profile-level-txt">// Level 1 — Beginner</div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="val" id="prof-xp">0</span>
+            <span class="lbl">XP</span>
+          </div>
+          <div class="profile-stat">
+            <span class="val" id="prof-streak">0</span>
+            <span class="lbl">Streak</span>
+          </div>
+          <div class="profile-stat">
+            <span class="val" id="prof-followers">0</span>
+            <span class="lbl">Followers</span>
+          </div>
+          <div class="profile-stat">
+            <span class="val" id="prof-following">0</span>
+            <span class="lbl">Following</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <div class="glass-card">
+            <div class="section-title" style="font-size:1rem;margin-bottom:1rem">🏅 Achievements</div>
+            <div class="badges-row" id="profile-badges"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass-card">
+            <div class="section-title" style="font-size:1rem;margin-bottom:1rem">📊 Course Progress</div>
+            <div id="profile-courses"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card mt-2" style="text-align:center;padding:1.5rem">
+        <button class="btn-primary ripple-btn" onclick="logOut()" style="max-width:200px;margin:0 auto">SIGN OUT</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-items">
+      <button class="mob-nav-btn active" onclick="navigate('home', this)" data-mob="home">
+        <span class="mob-icon">🏠</span>Home
+      </button>
+      <button class="mob-nav-btn" onclick="navigate('courses', this)" data-mob="courses">
+        <span class="mob-icon">📚</span>Courses
+      </button>
+      <button class="mob-nav-btn" onclick="navigate('leaderboard', this)" data-mob="leaderboard">
+        <span class="mob-icon">🏆</span>Rank
+      </button>
+      <button class="mob-nav-btn" onclick="navigate('social', this)" data-mob="social">
+        <span class="mob-icon">👥</span>Social
+      </button>
+      <button class="mob-nav-btn" onclick="navigate('profile', this)" data-mob="profile">
+        <span class="mob-icon">👤</span>Profile
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- XP Popup (injected dynamically) -->
+<!-- Achievement popup -->
+<div class="overlay" id="overlay" onclick="closeAchievement()"></div>
+<div class="achievement-popup" id="achievement-popup">
+  <div class="achieve-icon" id="achieve-icon">🏆</div>
+  <div class="achieve-title" id="achieve-title">Achievement Unlocked!</div>
+  <div class="achieve-desc" id="achieve-desc">You earned a new badge!</div>
+  <button class="achieve-close" onclick="closeAchievement()">AWESOME!</button>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  user: null,
+  xp: 0,
+  streak: 0,
+  level: 1,
+  lastActive: null,
+  courseProgress: { C: 0, 'C++': 0, Python: 45, HTML: 70, CSS: 30, JavaScript: 10 },
+  friends: [],
+  following: [],
+  followers: 12,
+  badges: [],
+  currentLesson: null,
+  currentQ: 0,
+  lessonHearts: 3,
+  lessonCorrect: 0,
+};
+
+// ============================================================
+// MOCK DATA
+// ============================================================
+const MOCK_USERS = [
+  { id: 1, name: 'NeoV0id', xp: 8420, streak: 42, avatar: '#bf00ff' },
+  { id: 2, name: 'CyberFox', xp: 7150, streak: 28, avatar: '#00d4ff' },
+  { id: 3, name: 'GlitchWave', xp: 6880, streak: 31, avatar: '#ff006e' },
+  { id: 4, name: 'DataPhantom', xp: 5930, streak: 15, avatar: '#00ff88' },
+  { id: 5, name: 'ByteNinja', xp: 5120, streak: 22, avatar: '#ffd700' },
+  { id: 6, name: 'PixelSage', xp: 4700, streak: 9, avatar: '#ff6b00' },
+  { id: 7, name: 'QuantumKid', xp: 3980, streak: 18, avatar: '#00fff5' },
+  { id: 8, name: 'NodeRunner', xp: 2450, streak: 5, avatar: '#bf00ff' },
+];
+
+const COURSES = [
+  { id: 'c', name: 'C', icon: '⚙️', diff: 'intermediate', accent: '#00d4ff', desc: 'Systems programming fundamentals' },
+  { id: 'cpp', name: 'C++', icon: '🛠️', diff: 'advanced', accent: '#bf00ff', desc: 'Object-oriented powerhouse' },
+  { id: 'python', name: 'Python', icon: '🐍', diff: 'beginner', accent: '#00ff88', desc: 'The most versatile language' },
+  { id: 'html', name: 'HTML', icon: '🌐', diff: 'beginner', accent: '#ff6b00', desc: 'Structure of the web' },
+  { id: 'css', name: 'CSS', icon: '🎨', diff: 'beginner', accent: '#ff006e', desc: 'Style the world' },
+  { id: 'js', name: 'JavaScript', icon: '⚡', diff: 'intermediate', accent: '#ffd700', desc: 'The language of the web' },
+];
+
+const QUESTIONS = {
+  python: [
+    {
+      type: 'mcq',
+      q: 'Which keyword is used to define a function in Python?',
+      opts: ['function', 'def', 'func', 'define'],
+      answer: 1,
+      code: null,
+    },
+    {
+      type: 'mcq',
+      q: 'What is the output of the following code?',
+      opts: ['5', '10', 'Error', 'None'],
+      answer: 1,
+      code: 'x = 5\ny = x * 2\nprint(y)',
+    },
+    {
+      type: 'fill',
+      q: 'Complete the code to print "Hello, World!" in Python:',
+      code: '___("Hello, World!")',
+      answer: 'print',
+      hint: 'Use the built-in print function',
+    },
+    {
+      type: 'mcq',
+      q: 'Which data type is used to store a sequence of characters in Python?',
+      opts: ['int', 'char', 'str', 'text'],
+      answer: 2,
+      code: null,
+    },
+    {
+      type: 'fill',
+      q: 'What keyword is used to create a loop that runs while a condition is true?',
+      code: '___ x > 0:\n    x -= 1',
+      answer: 'while',
+      hint: 'Think about condition-based loops',
+    },
+  ],
+  js: [
+    {
+      type: 'mcq',
+      q: 'Which keyword declares a constant variable in JavaScript?',
+      opts: ['var', 'let', 'const', 'static'],
+      answer: 2,
+      code: null,
+    },
+    {
+      type: 'mcq',
+      q: 'What does the following code return?',
+      opts: ['"number"', '"string"', '"undefined"', '"object"'],
+      answer: 0,
+      code: 'typeof 42',
+    },
+    {
+      type: 'fill',
+      q: 'Complete the arrow function syntax:',
+      code: 'const add = (a, b) ___ a + b;',
+      answer: '=>',
+      hint: 'Arrow functions use a special operator',
+    },
+  ],
+  html: [
+    {
+      type: 'mcq',
+      q: 'What does HTML stand for?',
+      opts: ['HyperText Markup Language', 'High Text Machine Language', 'HyperTech Modern Language', 'HyperText Modern Layout'],
+      answer: 0,
+      code: null,
+    },
+    {
+      type: 'fill',
+      q: 'Which tag is used to create a hyperlink?',
+      code: '<___  href="https://example.com">Click me</___>',
+      answer: 'a',
+      hint: 'Anchor tags create links',
+    },
+  ],
+};
+
+// Default questions for courses without specific questions
+const DEFAULT_QUESTIONS = QUESTIONS.python;
+
+const ACTIVITY_FEED_DATA = [
+  { user: 'CyberFox', action: 'completed the Python Basics lesson', time: '2m ago', emoji: '🐍' },
+  { user: 'NeoV0id', action: 'reached a 42-day streak! 🔥', time: '15m ago', emoji: '🔥' },
+  { user: 'GlitchWave', action: 'earned the "Code Ninja" badge', time: '1h ago', emoji: '🥷' },
+  { user: 'DataPhantom', action: 'joined Code Atelier', time: '2h ago', emoji: '🚀' },
+  { user: 'ByteNinja', action: 'completed CSS course 100%', time: '3h ago', emoji: '🎨' },
+];
+
+const SOCIAL_FEED = [
+  { user: 'CyberFox', action: 'completed Python lesson 3', time: '5m ago', xp: '+20 XP', avatar: '#00d4ff' },
+  { user: 'NeoV0id', action: 'reached Level 12 🎉', time: '20m ago', xp: '+100 XP', avatar: '#bf00ff' },
+  { user: 'GlitchWave', action: 'started C++ Advanced', time: '1h ago', xp: '', avatar: '#ff006e' },
+  { user: 'PixelSage', action: 'maintained 9-day streak', time: '2h ago', xp: '+15 XP', avatar: '#ff6b00' },
+  { user: 'ByteNinja', action: 'finished HTML course 100%', time: '4h ago', xp: '+200 XP', avatar: '#ffd700' },
+];
+
+const ALL_BADGES = [
+  { id: 'first_lesson', icon: '🎓', name: 'First Step', desc: 'Completed first lesson', xpNeeded: 0, earned: true },
+  { id: 'streak_3', icon: '🔥', name: 'On Fire', desc: '3-day streak', xpNeeded: 50, earned: false },
+  { id: 'streak_7', icon: '⚡', name: 'Electric', desc: '7-day streak', xpNeeded: 200, earned: false },
+  { id: 'xp_100', icon: '💯', name: 'Century', desc: 'Earn 100 XP', xpNeeded: 100, earned: false },
+  { id: 'xp_500', icon: '🌟', name: 'Star Coder', desc: 'Earn 500 XP', xpNeeded: 500, earned: false },
+  { id: 'social_5', icon: '🤝', name: 'Connector', desc: 'Add 5 friends', xpNeeded: 0, earned: false },
+  { id: 'perfect', icon: '💎', name: 'Flawless', desc: 'Perfect lesson', xpNeeded: 0, earned: false },
+];
+
+const MOTIVATIONAL_MSGS = [
+  "Every expert was once a beginner. Keep coding! 🚀",
+  "Code is like humor. When you have to explain it, it's bad. But you're getting better!",
+  "The best time to plant a tree was 20 years ago. The second best time is now. 🌳",
+  "One lesson a day keeps the confusion away. 🧠",
+  "Greatness is just one lesson away. Let's go!",
+  "You're not just learning to code — you're learning to think. 💡",
+  "Keep up the momentum. The leaderboard won't top itself! 🏆",
+];
+
+// ============================================================
+// BACKGROUND PARTICLES
+// ============================================================
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function createParticles(n) {
+    particles = [];
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.5 + 0.3,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        a: Math.random() * 0.5 + 0.1,
+        color: Math.random() > 0.5 ? '0,212,255' : '191,0,255',
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  createParticles(80);
+  draw();
+  window.addEventListener('resize', () => { resize(); createParticles(80); });
+})();
+
+// ============================================================
+// LOADING SCREEN
+// ============================================================
+const loadingMsgs = ['BOOTING ATELIER...', 'LOADING NEURAL GRID...', 'SYNCING LESSONS...', 'READY!'];
+let li = 0;
+const ltxt = document.getElementById('loader-text');
+const lInterval = setInterval(() => {
+  li++;
+  if (li < loadingMsgs.length) ltxt.textContent = loadingMsgs[li];
+}, 500);
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    clearInterval(lInterval);
+    const ls = document.getElementById('loading-screen');
+    ls.style.opacity = '0';
+    setTimeout(() => {
+      ls.style.display = 'none';
+      initApp();
+    }, 800);
+  }, 2200);
+});
+
+// ============================================================
+// INIT APP
+// ============================================================
+function initApp() {
+  // Always start with both hidden
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app-layout').style.display = 'none';
+
+  const savedUser = localStorage.getItem('ca_user');
+  if (savedUser) {
+    state.user = JSON.parse(savedUser);
+    loadUserState();
+    showApp();
+  } else {
+    document.getElementById('auth-page').style.display = 'flex';
+  }
+}
+
+function loadUserState() {
+  const saved = localStorage.getItem('ca_state_' + state.user.username);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    Object.assign(state, parsed);
+  }
+  // Check streak reset
+  const today = new Date().toDateString();
+  if (state.lastActive && state.lastActive !== today) {
+    const last = new Date(state.lastActive);
+    const now = new Date();
+    const diff = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+    if (diff > 1) {
+      state.streak = 0;
+      saveState();
+    }
+  }
+}
+
+function saveState() {
+  if (!state.user) return;
+  localStorage.setItem('ca_state_' + state.user.username, JSON.stringify({
+    xp: state.xp,
+    streak: state.streak,
+    level: state.level,
+    lastActive: state.lastActive,
+    courseProgress: state.courseProgress,
+    friends: state.friends,
+    following: state.following,
+    followers: state.followers,
+    badges: state.badges,
+  }));
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('signup-form').classList.toggle('hidden', tab !== 'signup');
+  document.getElementById('error-box').style.display = 'none';
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errBox = document.getElementById('error-box');
+
+  const allUsers = JSON.parse(localStorage.getItem('ca_all_users') || '[]');
+  const found = allUsers.find(u => (u.username === email || u.email === email) && u.password === pass);
+
+  if (found) {
+    state.user = { username: found.username, email: found.email };
+    localStorage.setItem('ca_user', JSON.stringify(state.user));
+    loadUserState();
+    showApp();
+  } else {
+    // Check if user exists but wrong password
+    const userExists = allUsers.find(u => u.username === email || u.email === email);
+    if (userExists) {
+      errBox.textContent = 'Wrong password. Please try again.';
+    } else {
+      errBox.textContent = 'No account found. Please sign up first!';
+    }
+    errBox.style.display = 'block';
+    setTimeout(() => { errBox.style.display = 'none'; }, 3500);
+  }
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  const username = document.getElementById('signup-user').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pass = document.getElementById('signup-pass').value;
+  const errBox = document.getElementById('error-box');
+
+  if (username.length < 3) {
+    errBox.textContent = 'Username must be at least 3 characters.';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  const allUsers = JSON.parse(localStorage.getItem('ca_all_users') || '[]');
+  if (allUsers.find(u => u.username === username)) {
+    errBox.textContent = 'Username already taken!';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  allUsers.push({ username, email, password: pass });
+  localStorage.setItem('ca_all_users', JSON.stringify(allUsers));
+
+  state.user = { username, email };
+  state.xp = 0; state.streak = 0; state.level = 1;
+  state.badges = ['first_lesson'];
+  localStorage.setItem('ca_user', JSON.stringify(state.user));
+  saveState();
+  showApp();
+}
+
+function logOut() {
+  localStorage.removeItem('ca_user');
+  state.user = null;
+  document.getElementById('app-layout').style.display = 'none';
+  document.getElementById('auth-page').style.display = 'flex';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(pageId) {
+  // Hide all inner app sections
+  document.querySelectorAll('.app-section').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + pageId);
+  if (pg) pg.classList.add('active');
+}
+
+function navigate(pageId, navEl) {
+  // Update sidebar active state
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mob-nav-btn').forEach(n => n.classList.remove('active'));
+
+  // Always sync both desktop and mobile highlights
+  const mobEl = document.querySelector(`.mob-nav-btn[data-mob="${pageId}"]`);
+  const deskEl = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if (mobEl) mobEl.classList.add('active');
+  if (deskEl) deskEl.classList.add('active');
+
+  showPage(pageId);
+
+  // Page-specific renders
+  if (pageId === 'home') renderHome();
+  if (pageId === 'courses') renderCourses();
+  if (pageId === 'leaderboard') renderLeaderboard();
+  if (pageId === 'streak') renderStreak();
+  if (pageId === 'social') renderSocial();
+  if (pageId === 'profile') renderProfile();
+}
+
+function showApp() {
+  // Hide auth, show app
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app-layout').style.display = 'flex';
+  updateSidebar();
+  navigate('home', null);
+}
+
+// ============================================================
+// SIDEBAR UPDATE
+// ============================================================
+function updateSidebar() {
+  if (!state.user) return;
+  const name = state.user.username;
+  document.getElementById('sidebar-uname').textContent = name;
+  document.getElementById('sidebar-avatar').textContent = name[0].toUpperCase();
+  const lvlNames = ['', 'Beginner', 'Apprentice', 'Developer', 'Engineer', 'Expert', 'Master', 'Guru', 'Legend'];
+  document.getElementById('sidebar-level').textContent = `Level ${state.level} — ${lvlNames[Math.min(state.level, lvlNames.length-1)] || 'Master'}`;
+}
+
+// ============================================================
+// HOME / DASHBOARD RENDER
+// ============================================================
+function renderHome() {
+  if (!state.user) return;
+  document.getElementById('hero-username').textContent = state.user.username;
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-xp').textContent = state.xp.toLocaleString();
+  document.getElementById('stat-level').textContent = state.level;
+
+  const lvlXP = state.level * 500;
+  const prevLvlXP = (state.level - 1) * 500;
+  const progress = Math.min(((state.xp - prevLvlXP) / 500 * 100), 100);
+  document.getElementById('level-progress-bar').style.width = progress + '%';
+  document.getElementById('xp-progress-label').textContent = `${state.xp} / ${lvlXP} XP`;
+  document.getElementById('next-level-msg').textContent = `${Math.max(0, lvlXP - state.xp)} XP to reach Level ${state.level + 1}`;
+
+  // Motivational message
+  const msg = MOTIVATIONAL_MSGS[Math.floor(Math.random() * MOTIVATIONAL_MSGS.length)];
+  document.getElementById('motivational-msg').textContent = msg;
+
+  // Activity feed
+  const feed = document.getElementById('activity-feed');
+  feed.innerHTML = ACTIVITY_FEED_DATA.map(a => `
+    <div class="feed-item">
+      <div class="feed-avatar">${a.emoji}</div>
+      <div>
+        <div class="feed-text"><strong>${a.user}</strong> ${a.action}</div>
+        <div class="feed-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Badges
+  renderBadges('home-badges');
+}
+
+function renderBadges(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const earned = ALL_BADGES.filter(b => b.earned || state.badges.includes(b.id));
+  if (earned.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-dim);font-size:0.85rem">Complete lessons to earn badges!</div>';
+    return;
+  }
+  container.innerHTML = earned.map(b => `
+    <div class="badge-item">
+      <span class="badge-icon">${b.icon}</span>
+      <span class="badge-name">${b.name}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// COURSES RENDER
+// ============================================================
+function renderCourses() {
+  const grid = document.getElementById('courses-grid');
+  grid.innerHTML = COURSES.map(c => {
+    const prog = state.courseProgress[c.name] || state.courseProgress[c.id] || 0;
+    return `
+    <div class="course-card" style="--accent:${c.accent}" onclick="startLesson('${c.id}')">
+      <div class="course-icon">${c.icon}</div>
+      <div class="course-name">${c.name}</div>
+      <span class="course-diff diff-${c.diff}">${c.diff}</span>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.8rem">${c.desc}</p>
+      <div class="course-progress-wrap">
+        <div class="course-progress-label">
+          <span>Progress</span><span>${prog}%</span>
+        </div>
+        <div class="course-progress-bar">
+          <div class="course-progress-fill" style="width:${prog}%;background:${c.accent}"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+// ============================================================
+// LESSON SYSTEM
+// ============================================================
+function startLesson(courseId) {
+  const course = COURSES.find(c => c.id === courseId);
+  const questions = QUESTIONS[courseId] || DEFAULT_QUESTIONS;
+  state.currentLesson = { courseId, course, questions };
+  state.currentQ = 0;
+  state.lessonHearts = 3;
+  state.lessonCorrect = 0;
+
+  document.getElementById('lesson-course-title').textContent = `${course.icon} ${course.name} — Lesson`;
+  renderProgress();
+  renderHearts();
+  renderQuestion();
+  navigate('lesson', null);
+}
+
+function renderProgress() {
+  const total = state.currentLesson.questions.length;
+  const dots = document.getElementById('lesson-prog-dots');
+  dots.innerHTML = state.currentLesson.questions.map((_, i) => `
+    <div class="prog-dot ${i < state.currentQ ? 'done' : i === state.currentQ ? 'active' : ''}"></div>
+  `).join('');
+}
+
+function renderHearts() {
+  const hearts = document.getElementById('lesson-hearts');
+  hearts.innerHTML = '❤️'.repeat(state.lessonHearts) + '🖤'.repeat(3 - state.lessonHearts);
+}
+
+function renderQuestion() {
+  const qs = state.currentLesson.questions;
+  if (state.currentQ >= qs.length) {
+    completedLesson();
+    return;
+  }
+
+  const q = qs[state.currentQ];
+  const card = document.getElementById('question-card');
+  card.className = 'question-card';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('check-btn').disabled = true;
+  document.getElementById('check-btn').textContent = 'CHECK ANSWER';
+
+  // Badge
+  const badge = document.getElementById('q-type-badge');
+  badge.textContent = q.type === 'mcq' ? 'MULTIPLE CHOICE' : 'FILL IN THE BLANK';
+
+  // Question text
+  document.getElementById('question-text').textContent = q.q;
+
+  // Code block
+  const codeBlock = document.getElementById('code-block');
+  if (q.code) {
+    codeBlock.textContent = q.code;
+    codeBlock.classList.remove('hidden');
+  } else {
+    codeBlock.classList.add('hidden');
+  }
+
+  // MCQ or fill
+  const mcqDiv = document.getElementById('mcq-options');
+  const fillInput = document.getElementById('fill-input');
+
+  if (q.type === 'mcq') {
+    mcqDiv.classList.remove('hidden');
+    fillInput.classList.add('hidden');
+    fillInput.value = '';
+    const keys = ['A', 'B', 'C', 'D'];
+    mcqDiv.innerHTML = q.opts.map((opt, i) => `
+      <button class="mcq-opt ripple-btn" onclick="selectMCQ(${i})" data-idx="${i}">
+        <span class="opt-key">${keys[i]}</span>
+        ${opt}
+      </button>
+    `).join('');
+  } else {
+    mcqDiv.classList.add('hidden');
+    fillInput.classList.remove('hidden');
+    fillInput.value = '';
+    fillInput.oninput = () => {
+      document.getElementById('check-btn').disabled = fillInput.value.trim().length === 0;
+    };
+    setTimeout(() => fillInput.focus(), 100);
+  }
+
+  renderProgress();
+}
+
+let selectedOpt = null;
+function selectMCQ(idx) {
+  selectedOpt = idx;
+  document.querySelectorAll('.mcq-opt').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('check-btn').disabled = false;
+}
+
+function checkAnswer() {
+  const q = state.currentLesson.questions[state.currentQ];
+  const card = document.getElementById('question-card');
+  const fb = document.getElementById('feedback-box');
+  let correct = false;
+
+  if (q.type === 'mcq') {
+    correct = selectedOpt === q.answer;
+    document.querySelectorAll('.mcq-opt').forEach((el, i) => {
+      if (i === q.answer) el.classList.add('correct-opt');
+      else if (i === selectedOpt && !correct) el.classList.add('wrong-opt');
+    });
+  } else {
+    const val = document.getElementById('fill-input').value.trim().toLowerCase();
+    correct = val === q.answer.toLowerCase();
+    const fi = document.getElementById('fill-input');
+    fi.style.borderColor = correct ? 'var(--neon-green)' : 'var(--neon-pink)';
+    fi.style.color = correct ? 'var(--neon-green)' : 'var(--neon-pink)';
+  }
+
+  if (correct) {
+    card.classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = '✅ Excellent! That\'s correct!';
+    state.lessonCorrect++;
+    awardXP(20);
+  } else {
+    card.classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    fb.innerHTML = `❌ Oops! ${q.type === 'fill' ? 'Answer: ' + q.answer : 'Try again next time!'}`;
+    state.lessonHearts--;
+    renderHearts();
+    if (state.lessonHearts <= 0) {
+      setTimeout(lessonFailed, 1000);
+      return;
+    }
+  }
+
+  selectedOpt = null;
+  const btn = document.getElementById('check-btn');
+  btn.textContent = state.currentQ < state.currentLesson.questions.length - 1 ? 'NEXT QUESTION →' : 'FINISH LESSON 🎉';
+  btn.onclick = nextQuestion;
+  btn.disabled = false;
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  const btn = document.getElementById('check-btn');
+  btn.onclick = checkAnswer;
+
+  const fi = document.getElementById('fill-input');
+  fi.style.borderColor = '';
+  fi.style.color = '';
+
+  renderQuestion();
+}
+
+function completedLesson() {
+  const course = state.currentLesson.course;
+  const key = course.name;
+  if (state.courseProgress[key] !== undefined) {
+    state.courseProgress[key] = Math.min(100, (state.courseProgress[key] || 0) + 15);
+  }
+
+  // Streak
+  const today = new Date().toDateString();
+  if (state.lastActive !== today) {
+    if (state.lastActive) {
+      const last = new Date(state.lastActive);
+      const now = new Date();
+      const diff = Math.floor((now - last) / (1000*60*60*24));
+      state.streak = diff === 1 ? state.streak + 1 : 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastActive = today;
+  }
+
+  // Badge checks
+  checkBadges();
+  saveState();
+  awardXP(50);
+
+  // Show completion
+  showAchievement('🎉', 'LESSON COMPLETE!', `You earned 50 XP! Perfect score: ${state.lessonCorrect}/${state.currentLesson.questions.length}`);
+  setTimeout(() => navigate('courses', null), 500);
+}
+
+function lessonFailed() {
+  showAchievement('💔', 'OUT OF HEARTS', 'Don\'t give up! Try again to earn XP.');
+  setTimeout(() => navigate('courses', null), 500);
+}
+
+function checkBadges() {
+  const toAdd = [];
+  if (!state.badges.includes('first_lesson')) toAdd.push('first_lesson');
+  if (state.xp >= 100 && !state.badges.includes('xp_100')) { toAdd.push('xp_100'); }
+  if (state.xp >= 500 && !state.badges.includes('xp_500')) { toAdd.push('xp_500'); }
+  if (state.streak >= 3 && !state.badges.includes('streak_3')) { toAdd.push('streak_3'); }
+  if (state.streak >= 7 && !state.badges.includes('streak_7')) { toAdd.push('streak_7'); }
+  if (state.lessonCorrect === state.currentLesson.questions.length && !state.badges.includes('perfect')) { toAdd.push('perfect'); }
+  state.badges.push(...toAdd);
+}
+
+// ============================================================
+// XP SYSTEM
+// ============================================================
+function awardXP(amount) {
+  state.xp += amount;
+  const lvlXP = state.level * 500;
+  if (state.xp >= lvlXP) state.level++;
+  updateSidebar();
+  saveState();
+  showXPPopup(amount);
+}
+
+function showXPPopup(amount) {
+  const popup = document.createElement('div');
+  popup.className = 'xp-popup';
+  popup.textContent = `+${amount} XP ⭐`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 2600);
+}
+
+// ============================================================
+// ACHIEVEMENT POPUP
+// ============================================================
+function showAchievement(icon, title, desc) {
+  document.getElementById('achieve-icon').textContent = icon;
+  document.getElementById('achieve-title').textContent = title;
+  document.getElementById('achieve-desc').textContent = desc;
+  document.getElementById('achievement-popup').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeAchievement() {
+  document.getElementById('achievement-popup').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+function renderLeaderboard() {
+  const myEntry = { name: state.user.username, xp: state.xp, streak: state.streak, avatar: '#00d4ff', isMe: true };
+  let list = [...MOCK_USERS, myEntry].sort((a, b) => b.xp - a.xp);
+
+  const el = document.getElementById('leaderboard-list');
+  el.innerHTML = list.map((u, i) => {
+    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    const rankEmoji = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`;
+    return `
+    <div class="lb-item ${u.isMe ? 'me' : ''}">
+      <div class="lb-rank ${rankClass}">${rankEmoji}</div>
+      <div class="lb-avatar" style="background:${u.avatar}">${(u.name||'?')[0]}</div>
+      <div class="lb-info">
+        <div class="lb-name">${u.name}</div>
+        <div class="lb-streak">🔥 ${u.streak}-day streak</div>
+      </div>
+      <div class="lb-xp">${u.xp.toLocaleString()} XP</div>
+    </div>
+  `;
+  }).join('');
+}
+
+// ============================================================
+// STREAK
+// ============================================================
+function renderStreak() {
+  document.getElementById('streak-big').textContent = state.streak;
+  const messages = ['No streak yet!', 'Getting started!', 'On a roll!', 'Keep going!', 'Unstoppable!'];
+  document.getElementById('streak-msg').textContent = state.streak === 0 ? 'No Streak' : `Day Streak 🔥`;
+  const encourages = [
+    'Complete a lesson today to start your streak!',
+    'Great start! Come back tomorrow!',
+    '2 days strong! You\'re building a habit.',
+    `${state.streak} days! You're on fire 🔥`,
+    `${state.streak} days! Nothing can stop you!`,
+  ];
+  document.getElementById('streak-encourage').textContent = encourages[Math.min(state.streak, encourages.length - 1)];
+
+  const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  const today = new Date().getDay();
+  const todayIdx = (today + 6) % 7;
+
+  document.getElementById('week-dots').innerHTML = days.map((d, i) => {
+    const cls = i < todayIdx ? 'done' : i === todayIdx ? 'today' : 'pending';
+    const emoji = cls === 'done' ? '🔥' : cls === 'today' ? '⚡' : '○';
+    return `
+    <div class="week-dot">
+      <div class="wday-circle ${cls}">${emoji}</div>
+      ${d}
+    </div>
+  `;
+  }).join('');
+}
+
+function doStreakActivity() {
+  const today = new Date().toDateString();
+  if (state.lastActive !== today) {
+    if (state.lastActive) {
+      const last = new Date(state.lastActive);
+      const now = new Date();
+      const diff = Math.floor((now - last) / (1000*60*60*24));
+      state.streak = diff === 1 ? state.streak + 1 : 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastActive = today;
+    awardXP(15);
+    saveState();
+    renderStreak();
+    showAchievement('🔥', 'STREAK UPDATED!', `You're on a ${state.streak}-day streak!`);
+  } else {
+    navigate('courses', null);
+  }
+}
+
+// ============================================================
+// SOCIAL
+// ============================================================
+function renderSocial() {
+  renderDiscover();
+  renderFriendsList();
+  renderSocialFeed();
+}
+
+function renderDiscover() {
+  const list = document.getElementById('discover-list');
+  list.innerHTML = MOCK_USERS.map(u => buildUserCard(u)).join('');
+}
+
+function filterUsers(query) {
+  const q = query.toLowerCase();
+  const filtered = MOCK_USERS.filter(u => u.name.toLowerCase().includes(q));
+  document.getElementById('discover-list').innerHTML = filtered.map(u => buildUserCard(u)).join('');
+}
+
+function buildUserCard(u) {
+  const isFollowing = state.following.includes(u.id);
+  const isFriend = state.friends.includes(u.id);
+  return `
+  <div class="user-list-item">
+    <div class="ul-avatar" style="background:${u.avatar}">${u.name[0]}</div>
+    <div class="ul-info">
+      <div class="ul-name">${u.name}</div>
+      <div class="ul-stats">⭐ ${u.xp.toLocaleString()} XP  •  🔥 ${u.streak}d streak</div>
+    </div>
+    <button class="btn-follow ${isFollowing ? 'unfollow' : 'follow'}" onclick="toggleFollow(${u.id}, this)">
+      ${isFollowing ? 'Unfollow' : '+ Follow'}
+    </button>
+    <button class="btn-add-friend ${isFriend ? 'added' : ''}" onclick="addFriend(${u.id}, this)" ${isFriend ? 'disabled' : ''}>
+      ${isFriend ? '✓ Friend' : '🤝 Add'}
+    </button>
+  </div>
+  `;
+}
+
+function toggleFollow(userId, btn) {
+  const idx = state.following.indexOf(userId);
+  if (idx === -1) {
+    state.following.push(userId);
+    btn.textContent = 'Unfollow';
+    btn.className = 'btn-follow unfollow';
+    awardXP(5);
+  } else {
+    state.following.splice(idx, 1);
+    btn.textContent = '+ Follow';
+    btn.className = 'btn-follow follow';
+  }
+  saveState();
+  renderProfile();
+}
+
+function addFriend(userId, btn) {
+  if (!state.friends.includes(userId)) {
+    state.friends.push(userId);
+    btn.textContent = '✓ Friend';
+    btn.classList.add('added');
+    btn.disabled = true;
+    if (state.friends.length >= 5 && !state.badges.includes('social_5')) {
+      state.badges.push('social_5');
+      showAchievement('🤝', 'CONNECTOR!', 'You added 5 friends!');
+    }
+    saveState();
+    renderFriendsList();
+  }
+}
+
+function renderFriendsList() {
+  const list = document.getElementById('friends-list');
+  const friends = MOCK_USERS.filter(u => state.friends.includes(u.id));
+  if (friends.length === 0) {
+    list.innerHTML = '<div style="color:var(--text-dim);text-align:center;padding:2rem">No friends yet. Discover users to add them!</div>';
+    return;
+  }
+  list.innerHTML = friends.map(u => `
+    <div class="user-list-item">
+      <div class="ul-avatar" style="background:${u.avatar}">${u.name[0]}</div>
+      <div class="ul-info">
+        <div class="ul-name">${u.name}</div>
+        <div class="ul-stats">⭐ ${u.xp.toLocaleString()} XP  •  🔥 ${u.streak}d</div>
+      </div>
+      <span class="chip">👫 Friend</span>
+    </div>
+  `).join('');
+}
+
+function renderSocialFeed() {
+  const list = document.getElementById('social-feed-list');
+  list.innerHTML = SOCIAL_FEED.map(f => `
+    <div class="feed-item">
+      <div class="feed-avatar" style="background:${f.avatar}">${f.user[0]}</div>
+      <div style="flex:1">
+        <div class="feed-text"><strong>${f.user}</strong> ${f.action} ${f.xp ? '<span class="chip">' + f.xp + '</span>' : ''}</div>
+        <div class="feed-time">${f.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchSocialTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('social-discover').classList.toggle('hidden', tab !== 'discover');
+  document.getElementById('social-friends').classList.toggle('hidden', tab !== 'friends');
+  document.getElementById('social-feed-tab').classList.toggle('hidden', tab !== 'feed');
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile() {
+  if (!state.user) return;
+  const name = state.user.username;
+  document.getElementById('profile-avatar-big').textContent = name[0].toUpperCase();
+  document.getElementById('profile-name').textContent = name;
+  const lvlNames = ['', 'Beginner', 'Apprentice', 'Developer', 'Engineer', 'Expert', 'Master', 'Guru', 'Legend'];
+  document.getElementById('profile-level-txt').textContent = `// Level ${state.level} — ${lvlNames[Math.min(state.level, lvlNames.length-1)] || 'Master'}`;
+  document.getElementById('prof-xp').textContent = state.xp.toLocaleString();
+  document.getElementById('prof-streak').textContent = state.streak;
+  document.getElementById('prof-followers').textContent = state.followers;
+  document.getElementById('prof-following').textContent = state.following.length;
+
+  // Badges
+  renderBadges('profile-badges');
+
+  // Course progress
+  const cpDiv = document.getElementById('profile-courses');
+  cpDiv.innerHTML = COURSES.map(c => {
+    const prog = state.courseProgress[c.name] || 0;
+    return `
+    <div style="margin-bottom:0.8rem">
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.3rem">
+        <span>${c.icon} ${c.name}</span><span>${prog}%</span>
+      </div>
+      <div class="course-progress-bar" style="height:5px">
+        <div class="course-progress-fill" style="width:${prog}%;background:${c.accent}"></div>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+// ============================================================
+// RIPPLE EFFECT
+// ============================================================
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.ripple-btn');
+  if (!btn) return;
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 700);
+});
+</script>
+</body>
+</html>
